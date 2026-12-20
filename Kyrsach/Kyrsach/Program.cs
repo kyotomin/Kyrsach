@@ -29,7 +29,7 @@ namespace Kyrsach
 
                 database.InitializeSeed(seedPath);
 
-                Application.Run(new Form1());
+                Application.Run(new Form1(database));
             }
             finally
             {
