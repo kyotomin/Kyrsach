@@ -2,16 +2,39 @@ namespace Kyrsach
 {
     internal static class Program
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+
+            PostgresServer postgresServer = new PostgresServer();
+
+            try
+            {
+                postgresServer.StartAsync().GetAwaiter().GetResult();
+
+                Database database = new Database(postgresServer.ConnectionString);
+                database.Initialize();
+
+                string schemaPath = Path.Combine(
+                    AppContext.BaseDirectory,
+                    "schema.sql"
+                );
+
+                database.InitializeSchema(schemaPath);
+                string seedPath = Path.Combine(
+                    AppContext.BaseDirectory,
+                    "seed.sql"
+                );
+
+                database.InitializeSeed(seedPath);
+
+                Application.Run(new Form1());
+            }
+            finally
+            {
+                postgresServer.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            }
         }
     }
 }
